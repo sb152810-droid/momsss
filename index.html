@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>З Різдвом Христовим, люба Матусю!</title>
+  
+  <!-- Google Fonts: Marck Script (рукописний) + Montserrat (сучасний) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- canvas-confetti через CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  
+  <style>
+    /* ===== ЗАГАЛЬНІ СКИДАННЯ ТА БАЗОВІ СТИЛІ ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(160deg, #fce4ec 0%, #f8e8f0 25%, #ffffff 50%, #e8f0fe 75%, #fce4ec 100%);
+      background-attachment: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ===== СНІЖИНКИ (ФОН) ===== */
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      left: 0;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 0 6px rgba(200, 220, 255, 0.8), 0 0 12px rgba(255, 200, 220, 0.6);
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      will-change: transform, opacity;
+      animation: snowfall linear infinite;
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translateY(-10vh) translateX(0px) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.9;
+      }
+      90% {
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(110vh) translateX(var(--drift, 40px)) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* ===== ОСНОВНА КАРТКА ===== */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 32px;
+      padding: 32px 22px 28px;
+      box-shadow:
+        0 8px 32px rgba(233, 30, 99, 0.12),
+        0 2px 8px rgba(100, 140, 200, 0.10),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+      text-align: center;
+      animation: cardAppear 0.9s ease-out both;
+      overflow: hidden;
+    }
+
+    @keyframes cardAppear {
+      0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Декоративні золоті/блакитні акценти на картці */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(135, 206, 250, 0.10) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(255, 182, 193, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ===== ЗАГОЛОВОК ===== */
+    .title {
+      font-family: 'Marck Script', cursive;
+      font-size: clamp(1.9rem, 7vw, 2.5rem);
+      color: #c2185b;
+      line-height: 1.25;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 12px rgba(233, 30, 99, 0.18);
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #b0bec5;
+      margin-bottom: 22px;
+    }
+
+    /* ===== КНОПКИ-БЕЙДЖИКИ ЯКОСТЕЙ ===== */
+    .qualities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .quality-btn {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #f48fb1 0%, #ec407a 50%, #e91e63 100%);
+      border: none;
+      border-radius: 50px;
+      padding: 12px 18px;
+      cursor: pointer;
+      box-shadow:
+        0 4px 14px rgba(233, 30, 99, 0.30),
+        0 1px 3px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.25s ease,
+                  background 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+      line-height: 1.3;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quality-btn:hover {
+      background: linear-gradient(135deg, #f06292 0%, #e91e63 50%, #d81b60 100%);
+      box-shadow: 0 6px 22px rgba(233, 30, 99, 0.45);
+    }
+
+    .quality-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Клас для анімації підстрибування */
+    .quality-btn.bounce {
+      animation: bouncePop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes bouncePop {
+      0%   { transform: scale(1) translateY(0); }
+      30%  { transform: scale(1.18) translateY(-10px); }
+      55%  { transform: scale(0.94) translateY(2px); }
+      75%  { transform: scale(1.06) translateY(-3px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    /* ===== БЛОК ДЛЯ ТЕПЛОГО ПРИВІТАННЯ ===== */
+    .message-box {
+      min-height: 90px;
+      margin: 0 auto 22px;
+      padding: 18px 16px;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 20px;
+      border: 1.5px dashed rgba(244, 143, 177, 0.55);
+      box-shadow: inset 0 0 20px rgba(255, 182, 193, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.4s ease, border-color 0.4s ease;
+      position: relative;
+    }
+
+    .message-text {
+      font-family: 'Marck Script', cursive;
+      font-size: clamp(1.05rem, 4.2vw, 1.3rem);
+      color: #6a1b4d;
+      line-height: 1.55;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      will-change: opacity, transform;
+    }
+
+    .message-text.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== ПІДПИС ===== */
+    .signature {
+      font-family: 'Marck Script', cursive;
+      font-size: clamp(1.0rem, 3.8vw, 1.2rem);
+      color: #ad1457;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      text-shadow: 0 1px 6px rgba(233, 30, 99, 0.12);
+    }
+
+    /* ===== КНОПКА "ЗАПУСТИТИ САЛЮТ ЩЕ РАЗ" ===== */
+    .firework-btn {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #ff8a65 0%, #ff5252 40%, #e91e63 100%);
+      border: none;
+      border-radius: 50px;
+      padding: 14px 28px;
+      cursor: pointer;
+      box-shadow:
+        0 6px 20px rgba(255, 82, 82, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      letter-spacing: 0.3px;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .firework-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(255, 82, 82, 0.5);
+    }
+
+    .firework-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ===== АДАПТАЦІЯ ДЛЯ ДУЖЕ МАЛЕНЬКИХ ЕКРАНІВ ===== */
+    @media (max-width: 360px) {
+      .card {
+        padding: 24px 14px 22px;
+        border-radius: 26px;
+      }
+      .quality-btn {
+        font-size: 0.76rem;
+        padding: 10px 14px;
+      }
+      .message-box {
+        padding: 14px 12px;
+        min-height: 80px;
+      }
+    }
+
+    /* Повага до налаштувань зменшення руху */
+    @media (prefers-reduced-motion: reduce) {
+      .snowflake { animation: none; display: none; }
+      .card { animation: none; }
+      .quality-btn.bounce { animation: none; }
+      .message-text { transition: none; opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== КАРТКА-ПРИВІТАННЯ ===== -->
+  <main class="card" role="main" aria-label="Різдвяне привітання для мами">
+    <h1 class="title">З Різдвом Христовим,<br>люба Матусю!</h1>
+    <p class="subtitle">✦ найдорожча у світі ✦</p>
+
+    <!-- Кнопки-бейджики з якостями мами -->
+    <div class="qualities" id="qualities">
+      <button class="quality-btn" data-key="best">Найкраща мама у світі 👑</button>
+      <button class="quality-btn" data-key="kind">Найдобріша 💖</button>
+      <button class="quality-btn" data-key="wise">Наймудріша 🌟</button>
+      <button class="quality-btn" data-key="beautiful">Найкрасивіша 🌸</button>
+      <button class="quality-btn" data-key="caring">Найтурботливіша 🤗</button>
+      <button class="quality-btn" data-key="dearest">Найрідніша ❤️</button>
+    </div>
+
+    <!-- Блок для теплого привітання -->
+    <div class="message-box" aria-live="polite">
+      <p class="message-text" id="messageText">Натисни на будь-яку якість — і я розкажу тобі дещо тепле 💌</p>
+    </div>
+
+    <!-- Підпис -->
+    <p class="signature">З безмежною любов'ю,<br>твоя донька Аня ❤️</p>
+
+    <!-- Кнопка повторного салюту -->
+    <button class="firework-btn" id="fireworkBtn">Запустити салют ще раз 🎆</button>
+  </main>
+
+  <script>
+    // ============================================================
+    // 1. СНІЖИНКИ — генеруємо та додаємо на фон
+    // ============================================================
+    (function createSnowflakes() {
+      const symbols = ['❄', '❅', '❆', '✻', '✼', '❉', '•', '＊'];
+      const count = 28; // кількість сніжинок
+
+      for (let i = 0; i < count; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'snowflake';
+        flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+        // Випадкові параметри
+        const size = 12 + Math.random() * 22;          // 12–34 px
+        const left = Math.random() * 100;              // 0–100vw
+        const duration = 7 + Math.random() * 10;       // 7–17 s
+        const delay = Math.random() * 12;              // 0–12 s
+        const drift = (Math.random() - 0.5) * 120;     // -60..60 px
+
+        flake.style.fontSize = size + 'px';
+        flake.style.left = left + 'vw';
+        flake.style.animationDuration = duration + 's';
+        flake.style.animationDelay = delay + 's';
+        flake.style.setProperty('--drift', drift + 'px');
+        flake.style.opacity = 0.5 + Math.random() * 0.45;
+
+        document.body.appendChild(flake);
+      }
+    })();
+
+    // ============================================================
+    // 2. САЛЮТИ / КОНФЕТТІ (canvas-confetti)
+    // ============================================================
+    const festiveColors = ['#f48fb1', '#ec407a', '#e91e63', '#ffd54f', '#ffb74d', '#81d4fa', '#ffffff', '#ce93d8'];
+
+    function launchBigFireworks() {
+      // Перший великий залп по центру
+      confetti({
+        particleCount: 160,
+        spread: 100,
+        origin: { y: 0.55 },
+        colors: festiveColors,
+        startVelocity: 45,
+        scalar: 1.1,
+        ticks: 220,
+        zIndex: 1000
+      });
+
+      // Другий залп зліва
+      setTimeout(() => {
+        confetti({
+          particleCount: 90,
+          spread: 70,
+          origin: { x: 0.2, y: 0.6 },
+          colors: festiveColors,
+          startVelocity: 35,
+          scalar: 0.95,
+          ticks: 200,
+          zIndex: 1000
+        });
+      }, 220);
+
+      // Третій залп справа
+      setTimeout(() => {
+        confetti({
+          particleCount: 90,
+          spread: 70,
+          origin: { x: 0.8, y: 0.6 },
+          colors: festiveColors,
+          startVelocity: 35,
+          scalar: 0.95,
+          ticks: 200,
+          zIndex: 1000
+        });
+      }, 420);
+
+      // Золоті іскри зверху
+      setTimeout(() => {
+        confetti({
+          particleCount: 70,
+          spread: 120,
+          origin: { y: 0.25 },
+          colors: ['#ffd54f', '#ffe082', '#ffca28', '#fff8e1'],
+          startVelocity: 30,
+          scalar: 0.8,
+          ticks: 260,
+          gravity: 0.9,
+          zIndex: 1000
+        });
+      }, 620);
+    }
+
+    // Міні-салют для кнопки-якості — сердечка та конфетті
+    function launchMiniFirework(element) {
+      const rect = element.getBoundingClientRect();
+      const originX = (rect.left + rect.width / 2) / window.innerWidth;
+      const originY = (rect.top + rect.height / 2) / window.innerHeight;
+
+      // Основний залп
+      confetti({
+        particleCount: 55,
+        spread: 75,
+        origin: { x: originX, y: originY },
+        colors: ['#f48fb1', '#ec407a', '#e91e63', '#ff4081', '#ffd54f', '#ffffff'],
+        startVelocity: 28,
+        scalar: 0.9,
+        ticks: 150,
+        zIndex: 1000
+      });
+
+      // Додатковий залп "сердечками" (використовуємо емодзі-частинки)
+      confetti({
+        particleCount: 18,
+        spread: 60,
+        origin: { x: originX, y: originY },
+        colors: ['#e91e63', '#f06292', '#ff4081'],
+        startVelocity: 22,
+        scalar: 1.15,
+        ticks: 160,
+        shapes: ['circle'],
+        zIndex: 1000
+      });
+
+      // Маленькі золоті зірочки
+      setTimeout(() => {
+        confetti({
+          particleCount: 14,
+          spread: 50,
+          origin: { x: originX, y: originY },
+          colors: ['#ffd54f', '#ffe082'],
+          startVelocity: 18,
+          scalar: 0.7,
+          ticks: 140,
+          zIndex: 1000
+        });
+      }, 120);
+    }
+
+    // ============================================================
+    // 3. ТЕПЛІ ПРИВІТАННЯ ДЛЯ КОЖНОЇ ЯКОСТІ
+    // ============================================================
+    const messages = {
+      best: 'Ти — найкраща мама у світі! 👑 Твоя любов і підтримка роблять мене сильнішою щодня. Дякую, що завжди поруч, навіть коли я далеко.',
+      kind: 'Твоя доброта 💖 зігріває все навколо. Ти вмієш знайти теплі слова навіть тоді, коли мені сумно, і я завжди знаю: мамине серце — найрідніший прихисток.',
+      wise: 'Твоя мудрість 🌟 — моя дороговказ. Кожна твоя порада — це скарб, який я бережу в серці. Дякую, що навчила мене бачити головне.',
+      beautiful: 'Ти найкрасивіша 🌸 — не лише зовні, а й душею. Твоя усмішка осяює мій світ, а твої очі завжди сповнені тепла й любові.',
+      caring: 'Твоя турбота 🤗 — найніжніша обійманка на світі. Ти завжди відчуваєш, що мені потрібно, навіть без слів. Дякую за кожен день твоєї любові.',
+      dearest: 'Ти найрідніша ❤️ — моя матуся, моя опора й моє натхнення. З тобою я знаю справжнє тепло дому. З Різдвом тебе, люба!'
+    };
+
+    // ============================================================
+    // 4. ІНТЕРАКТИВ: КЛІК ПО КНОПКАХ-ЯКОСТЯХ
+    // ============================================================
+    const qualitiesContainer = document.getElementById('qualities');
+    const messageText = document.getElementById('messageText');
+    let messageTimeout = null;
+
+    function showMessage(key) {
+      const text = messages[key] || '❤️';
+      // Скидаємо анімацію появи, щоб вона спрацювала щоразу
+      messageText.classList.remove('visible');
+
+      // Очищуємо попередній таймер
+      if (messageTimeout) clearTimeout(messageTimeout);
+
+      // Невелика затримка для перезапуску transition
+      requestAnimationFrame(() => {
+        messageText.textContent = text;
+        // Ще один кадр, щоб гарантовано застосувався початковий стан
+        requestAnimationFrame(() => {
+          messageText.classList.add('visible');
+        });
+      });
+    }
+
+    qualitiesContainer.addEventListener('click', function (e) {
+      const btn = e.target.closest('.quality-btn');
+      if (!btn) return;
+
+      // 1. Підстрибування кнопки
+      btn.classList.remove('bounce');
+      // Перезапуск анімації
+      void btn.offsetWidth;
+      btn.classList.add('bounce');
+
+      // 2. Міні-салют
+      launchMiniFirework(btn);
+
+      // 3. Тепле повідомлення
+      const key = btn.getAttribute('data-key');
+      showMessage(key);
+    });
+
+    // ============================================================
+    // 5. КНОПКА "ЗАПУСТИТИ САЛЮТ ЩЕ РАЗ"
+    // ============================================================
+    document.getElementById('fireworkBtn').addEventListener('click', function () {
+      launchBigFireworks();
+    });
+
+    // ============================================================
+    // 6. АВТОЗАПУСК САЛЮТУ ПРИ ЗАВАНТАЖЕННІ СТОРІНКИ
+    // ============================================================
+    window.addEventListener('load', function () {
+      // Невелика затримка, щоб картка встигла з'явитися
+      setTimeout(launchBigFireworks, 450);
+    });
+
+    // Додатково: якщо сторінка відкривається з кешу / bfcache
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) {
+        setTimeout(launchBigFireworks, 300);
+      }
+    });
+
+  </script>
+</body>
+</html>
